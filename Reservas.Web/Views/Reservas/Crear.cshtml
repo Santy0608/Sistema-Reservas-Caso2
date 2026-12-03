@@ -1,0 +1,32 @@
+@model Reserva
+@{
+    ViewData["Title"] = "Nueva reserva";
+    var salas = (IEnumerable<Sala>)ViewBag.Salas;
+}
+<h1 class="h4 mb-3">Nueva reserva</h1>
+<form asp-action="Crear" method="post" class="col-md-6">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="SalaId" class="form-label">Sala</label>
+        <select asp-for="SalaId" class="form-select">
+            <option value="0">Seleccione una sala</option>
+            @foreach (var s in salas)
+            {
+                <option value="@s.Id">@s.Nombre (capacidad @s.Capacidad)</option>
+            }
+        </select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Inicio" class="form-label"></label>
+        <input asp-for="Inicio" type="datetime-local" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Fin" class="form-label"></label>
+        <input asp-for="Fin" type="datetime-local" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Motivo" class="form-label"></label>
+        <input asp-for="Motivo" class="form-control" />
+    </div>
+    <button class="btn btn-primary" type="submit">Reservar</button>
+</form>

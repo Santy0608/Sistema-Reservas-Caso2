@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UserSecretsId>caso2-reservas-7f3a1c52-0b9d-4e61-a8c4-5d2e9f6b1a30</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Reservas.Abstracciones\Reservas.Abstracciones.csproj" />
+    <ProjectReference Include="..\Reservas.Flujo\Reservas.Flujo.csproj" />
+    <!-- Datos se referencia SOLO para registrarlo en Program.cs (raíz de composición). -->
+    <ProjectReference Include="..\Reservas.Datos\Reservas.Datos.csproj" />
+  </ItemGroup>
+</Project>

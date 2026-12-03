@@ -1,0 +1,24 @@
+@model IReadOnlyList<Sala>
+@{
+    ViewData["Title"] = "Salas";
+}
+<h1 class="h4 mb-3">Salas</h1>
+<table class="table table-striped bg-white">
+    <thead><tr><th>Sala</th><th>Capacidad</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var sala in Model)
+    {
+        <tr>
+            <td>@sala.Nombre</td>
+            <td>@sala.Capacidad</td>
+            <td>@(sala.Activa ? "Disponible" : "No disponible")</td>
+            <td>
+                @if (sala.Activa)
+                {
+                    <a asp-controller="Reservas" asp-action="Crear" asp-route-salaId="@sala.Id" class="btn btn-sm btn-primary">Reservar</a>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

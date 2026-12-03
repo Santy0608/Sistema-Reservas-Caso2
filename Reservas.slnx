@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Reservas.Abstracciones/Reservas.Abstracciones.csproj" />
+  <Project Path="Reservas.Datos/Reservas.Datos.csproj" />
+  <Project Path="Reservas.Flujo/Reservas.Flujo.csproj" />
+  <Project Path="Reservas.Web/Reservas.Web.csproj" />
+</Solution>
