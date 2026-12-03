@@ -13,7 +13,22 @@ public class RepositorioSalas : IRepositorioSalas
         new Sala { Id = 4, Nombre = "Auditorio (en mantenimiento)", Capacidad = 120, Activa = false }
     };
 
-    public IReadOnlyList<Sala> ObtenerTodas() => _salas;
+    private readonly object _candado = new();
 
-    public Sala? ObtenerPorId(int id) => _salas.FirstOrDefault(s => s.Id == id);
+
+    public IReadOnlyList<Sala> ObtenerTodas()
+    {
+        lock (_candado)
+        {
+            return _salas.ToList();
+        }
+    }
+
+    public Sala? ObtenerPorId(int id)
+    {
+        lock(_candado)
+        {
+            return _salas.FirstOrDefault(s => s.Id == id);
+        }
+    }
 }

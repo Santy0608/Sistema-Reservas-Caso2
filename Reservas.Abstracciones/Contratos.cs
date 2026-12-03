@@ -30,8 +30,9 @@ public interface IServicioCuentas
 public interface IServicioReservas
 {
     IReadOnlyList<Sala> ListarSalas();
-    Reserva Obtener(int id);
-    void Cancelar(int id);
+    Reserva Obtener(int id, string usuarioCorreo, bool esAdmin);
+    Reserva Crear(NuevaReservaDto dto, string usuarioCorreo);
+    void Cancelar(int id, string usuarioCorreo, bool esAdmin);
     IReadOnlyList<Reserva> MisReservas(string correo);
     IReadOnlyList<Reserva> Todas();
 }

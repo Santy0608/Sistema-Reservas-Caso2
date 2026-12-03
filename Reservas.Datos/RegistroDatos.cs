@@ -9,7 +9,7 @@ public static class RegistroDatos
     public static IServiceCollection AddDatos(this IServiceCollection servicios)
     {
         servicios.AddSingleton<IRepositorioSalas, RepositorioSalas>();
-        servicios.AddTransient<IRepositorioReservas, RepositorioReservas>();
+        servicios.AddSingleton<IRepositorioReservas, RepositorioReservas>();
         servicios.AddSingleton<IRepositorioUsuarios, RepositorioUsuarios>();
         return servicios;
     }

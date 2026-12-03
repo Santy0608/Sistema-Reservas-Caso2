@@ -16,7 +16,9 @@ builder.Services
         o.AccessDeniedPath = "/Cuenta/Denegado";
         o.ExpireTimeSpan = TimeSpan.FromDays(30);
         o.SlidingExpiration = true;
-        o.Cookie.HttpOnly = false;
+        o.Cookie.HttpOnly = true;
+        o.Cookie.SameSite = SameSiteMode.Lax;
+        o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
     });
 
 builder.Services.AddAuthorization(o => o.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
@@ -35,13 +37,22 @@ using (var alcance = app.Services.CreateScope())
     cuentas.Registrar("luis@reservas.local", "Luis Estudiante", app.Configuration["Semilla:ClaveEstudiante"]!, RolUsuario.Estudiante);
 }
 
-// Muestra los detalles de cualquier error para facilitar la depuración.
-app.UseDeveloperExceptionPage();
+// --- INICIO DEL PIPELINE DE MIDDLEWARES ---
+if (app.Environment.IsDevelopment())
+{
+    app.UseDeveloperExceptionPage();
+}
+else
+{
+    app.UseExceptionHandler("/Home/Error");
+    app.UseHsts();
+}
 
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(name: "default", pattern: "{controller=Salas}/{action=Index}/{id?}");
+// --- FIN DEL PIPELINE DE MIDDLEWARES ---
 
 app.Run();

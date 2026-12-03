@@ -10,6 +10,9 @@ public class ReservasController : Controller
     private readonly IRepositorioReservas _repoReservas;
     private readonly IRepositorioSalas _repoSalas;
 
+    private string CorreoActual => User.Identity?.Name ?? string.Empty;
+    private bool EsAdmin => User.IsInRole(nameof(RolUsuario.Admin));
+
     public ReservasController(IServicioReservas servicio, IRepositorioReservas repoReservas, IRepositorioSalas repoSalas)
     {
         _servicio = servicio;
@@ -24,46 +27,88 @@ public class ReservasController : Controller
     {
         ViewBag.Salas = _repoSalas.ObtenerTodas().Where(s => s.Activa).ToList();
         var inicio = DateTime.Now.AddDays(1).Date.AddHours(9);
-        return View(new Reserva { SalaId = salaId ?? 0, Inicio = inicio, Fin = inicio.AddHours(1) });
+        return View(new NuevaReservaVm
+        {
+            SalaId = salaId ?? 0,
+            Inicio = inicio,
+            Fin = inicio.AddHours(1)
+        });
     }
 
     [HttpPost]
-    public IActionResult Crear(Reserva reserva)
+    [ValidateAntiForgeryToken]
+    public IActionResult Crear(NuevaReservaVm vm)
     {
-        // Si el formulario no trae el usuario, se toma el de la sesión.
-        if (string.IsNullOrEmpty(reserva.UsuarioCorreo))
-            reserva.UsuarioCorreo = User.Identity!.Name!;
-
-        // ¿La sala ya está ocupada a la hora de inicio?
-        var ocupada = _repoReservas.ObtenerTodas().Any(r =>
-            r.SalaId == reserva.SalaId
-            && r.Estado == EstadoReserva.Confirmada
-            && reserva.Inicio >= r.Inicio
-            && reserva.Inicio < r.Fin);
-
-        if (ocupada)
+        if (!ModelState.IsValid)
         {
-            ModelState.AddModelError(string.Empty, "La sala ya está reservada en ese horario.");
             ViewBag.Salas = _repoSalas.ObtenerTodas().Where(s => s.Activa).ToList();
-            return View(reserva);
+            return View(vm);
         }
 
-        _repoReservas.Agregar(reserva);
-        TempData["Exito"] = "Reserva creada.";
-        return RedirectToAction(nameof(Index));
+        try
+        {
+            var dto = new NuevaReservaDto(
+                vm.SalaId,
+                vm.Inicio!.Value,
+                vm.Fin!.Value,
+                vm.Motivo);
+
+            _servicio.Crear(dto, CorreoActual);
+            TempData["Exito"] = "Reserva creada.";
+            return RedirectToAction(nameof(Index));
+        }
+        catch (ReglaNegocioException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            ViewBag.Salas = _repoSalas.ObtenerTodas().Where(s => s.Activa).ToList();
+            return View(vm);
+        }
+        catch (NoEncontradoException ex)
+        {
+            ModelState.AddModelError(string.Empty, ex.Message);
+            ViewBag.Salas = _repoSalas.ObtenerTodas().Where(s => s.Activa).ToList();
+            return View(vm);
+        }
     }
+
+
 
     public IActionResult Detalle(int id)
     {
-        var reserva = _repoReservas.ObtenerPorId(id);
-        return View(MapearUna(reserva!));
+        try
+        {
+            var reserva = _servicio.Obtener(id, CorreoActual, EsAdmin);
+            return View(MapearUna(reserva));
+        }
+        catch (AccesoDenegadoException)
+        {
+            return RedirectToAction("Denegado", "Cuenta");
+        }
+        catch (NoEncontradoException ex)
+        {
+            TempData["Error"] = ex.Message;
+            return RedirectToAction(nameof(Index));
+        }
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public IActionResult Cancelar(int id)
     {
-        _servicio.Cancelar(id);
-        TempData["Exito"] = "Reserva cancelada.";
+        try
+        {
+            _servicio.Cancelar(id, CorreoActual, EsAdmin);
+            TempData["Exito"] = "Reserva cancelada.";
+        }
+        catch (AccesoDenegadoException)
+        {
+            return RedirectToAction("Denegado", "Cuenta");
+        }
+        catch (NoEncontradoException ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+
         return RedirectToAction(nameof(Index));
     }
 

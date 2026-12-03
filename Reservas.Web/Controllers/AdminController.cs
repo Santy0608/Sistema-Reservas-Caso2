@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Reservas.Abstracciones;
 using Reservas.Web.Models;
 
 namespace Reservas.Web.Controllers;
 
+[Authorize(Roles = nameof(RolUsuario.Admin))]
 public class AdminController : Controller
 {
     private readonly IServicioReservas _servicio;

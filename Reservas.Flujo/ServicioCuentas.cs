@@ -10,10 +10,11 @@ public class ServicioCuentas : IServicioCuentas
 
     public Usuario Validar(string correo, string clave)
     {
-        var usuario = _usuarios.ObtenerPorCorreo(correo.Trim())
+        var correoNormalizado = correo?.Trim() ?? string.Empty;
+        var usuario = _usuarios.ObtenerPorCorreo(correoNormalizado)
             ?? throw new ReglaNegocioException("El usuario no existe.");
 
-        if (!HasherClave.Verificar(clave, usuario.ClaveHash))
+        if (string.IsNullOrEmpty(clave) || !HasherClave.Verificar(clave, usuario.ClaveHash))
             throw new ReglaNegocioException("La contraseña es incorrecta.");
 
         return usuario;
@@ -21,11 +22,25 @@ public class ServicioCuentas : IServicioCuentas
 
     public void Registrar(string correo, string nombre, string clave, RolUsuario rol)
     {
-        if (_usuarios.ObtenerPorCorreo(correo) is not null) return;
+        var correoNormalizado = correo?.Trim() ?? string.Empty;
+        var nombreNormalizado = nombre?.Trim() ?? string.Empty;
+
+        if (string.IsNullOrWhiteSpace(correoNormalizado))
+            throw new ReglaNegocioException("El correo es obligatorio.");
+
+        if (string.IsNullOrWhiteSpace(nombreNormalizado))
+            throw new ReglaNegocioException("El nombre es obligatorio.");
+
+        if (string.IsNullOrWhiteSpace(clave))
+            throw new ReglaNegocioException("La contraseña es obligatoria.");
+
+        if (_usuarios.ObtenerPorCorreo(correoNormalizado) is not null)
+            return;
+
         _usuarios.Agregar(new Usuario
         {
-            Correo = correo,
-            Nombre = nombre,
+            Correo = correoNormalizado,
+            Nombre = nombreNormalizado,
             ClaveHash = HasherClave.Hashear(clave),
             Rol = rol
         });
